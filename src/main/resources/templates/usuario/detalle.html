@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-8">
+                <div class="row py-4 mb-4 bg-light">
+                    <div class="col-md-4 d-grid">
+                        <a th:href="@{/usuario/listado}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]
+                        </a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h4>[[#{accion.verDetalle}]]</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label><strong>[[#{usuario.nombre}]]</strong></label>
+                            <p>[[${usuario.nombre}]]</p>
+                        </div>
+                        <div class="mb-3">
+                            <label><strong>[[#{usuario.email}]]</strong></label>
+                            <p>[[${usuario.email}]]</p>
+                        </div>
+                        <div class="mb-3">
+                            <label><strong>[[#{usuario.rol}]]</strong></label>
+                            <p>[[${usuario.rol.nombre}]]</p>
+                        </div>
+                        <div class="mb-3">
+                            <label><strong>[[#{usuario.activo}]]</strong></label>
+                            <p th:text="${usuario.activo} ? #{texto.si} : #{texto.no}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

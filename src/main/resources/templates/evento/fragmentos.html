@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <section th:fragment="agregar">
+            <div class="row py-4 mb-2 bg-light">
+                <div class="col-md-1"></div>
+                <div class="col-md-3" sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ORGANIZADOR')">
+                    <button type="button" class="btn btn-primary"
+                            data-bs-toggle="modal" data-bs-target="#agregarEventoModal">
+                        <i class="fa-solid fa-plus"></i> [[#{evento.agregar}]]
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal fade" id="agregarEventoModal" tabindex="-1"
+                 aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-info text-white">
+                            <h1 class="modal-title fs-5" id="exampleModalLabel">
+                                <i class="fa-solid fa-calendar-days"></i> [[#{evento.agregar}]]
+                            </h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
+
+                        <form th:action="@{/evento/guardar}" th:object="${evento}"
+                              class="was-validated" method="post">
+                            <div class="modal-body">
+
+                                <div class="mb-3">
+                                    <label>[[#{evento.nombre}]]</label>
+                                    <input type="text" th:field="*{nombre}" class="form-control"
+                                           maxlength="150" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{evento.descripcion}]]</label>
+                                    <textarea th:field="*{descripcion}" class="form-control"
+                                              required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{evento.fecha}]]</label>
+                                    <input type="date" th:field="*{fecha}" class="form-control" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{evento.capacidad}]]</label>
+                                    <input type="number" th:field="*{capacidad}" class="form-control" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{evento.activo}]]</label>
+                                    <input type="checkbox" th:field="*{activo}" class="form-check-input"/>
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="listado" class="p-3">
+            <div class="row p-3">
+                <div class="col-md-9">
+                    <div class="card p-2">
+                        <div class="card-header">
+                            <h4>[[#{evento.listado}]]</h4>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${eventos != null and !eventos.empty}">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>[[#{evento.nombre}]]</th>
+                                            <th>[[#{evento.fecha}]]</th>
+                                            <th>[[#{evento.capacidad}]]</th>
+                                            <th>[[#{evento.activo}]]</th>
+                                            <th sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ORGANIZADOR')"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="e : ${eventos}">
+                                            <td>[[${e.id}]]</td>
+                                            <td>[[${e.nombre}]]</td>
+                                            <td>[[${e.fecha}]]</td>
+                                            <td>[[${e.capacidad}]]</td>
+                                            <td th:text="${e.activo} ? #{texto.si} : #{texto.no}"></td>
+                                            <td sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_ORGANIZADOR')">
+                                                <button type="button" class="btn btn-danger"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmModalEvento"
+                                                        th:data-bs-id="${e.id}"
+                                                        th:data-bs-descripcion="${e.nombre}">
+                                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                                </button>
+
+                                                <a th:href="@{/evento/modificar/{id}(id=${e.id})}"
+                                                   class="btn btn-warning">
+                                                    <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="text-center p-2" th:if="${eventos == null or eventos.empty}">
+                                <span>[[#{lista.vacia}]]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body">
+                            <h3>[[#{evento.total}]]</h3>
+                            <h4 class="fs-2">
+                                <i class="fas fa-calendar-days"></i> [[${totalEventos}]]
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="editar">
+            <div class="row">
+                <div class="col-md-2"></div>
+                <div class="col-md-8">
+                    <form method="POST" th:action="@{/evento/guardar}"
+                          th:object="${evento}" class="was-validated">
+                        <input type="hidden" th:field="*{id}"/>
+
+                        <div class="row py-4 mb-4 bg-light">
+                            <div class="col-md-4 d-grid">
+                                <a th:href="@{/evento/listado}" class="btn btn-primary">
+                                    <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]
+                                </a>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4>[[#{accion.actualizar}]]</h4>
+                                    </div>
+                                    <div class="card-body">
+
+                                        <div class="mb-3">
+                                            <label>[[#{evento.nombre}]]</label>
+                                            <input type="text" th:field="*{nombre}" class="form-control"
+                                                   maxlength="150" required/>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>[[#{evento.descripcion}]]</label>
+                                            <textarea th:field="*{descripcion}" class="form-control"
+                                                      required></textarea>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>[[#{evento.fecha}]]</label>
+                                            <input type="date" th:field="*{fecha}" class="form-control" required/>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>[[#{evento.capacidad}]]</label>
+                                            <input type="number" th:field="*{capacidad}" class="form-control" required/>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>[[#{evento.activo}]]</label>
+                                            <input class="form-check-input" type="checkbox"
+                                                   th:field="*{activo}"/>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="confirmarEliminar">
+            <div class="modal fade"
+                 id="confirmModalEvento"
+                 tabindex="-1"
+                 aria-labelledby="modalLabelEvento"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form th:action="@{/evento/eliminar}" method="post">
+                            <input type="hidden" name="id" id="modalIdEvento"/>
+                            <div class="modal-header bg-warning text-white">
+                                <h5 class="modal-title" id="modalLabelEvento">
+                                    <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
+                                </h5>
+                                <button type="button" class="btn-close"
+                                        data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcionEvento"></span>?</p>
+                                <h6>[[#{accion.confirmar.texto2}]]</h6>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

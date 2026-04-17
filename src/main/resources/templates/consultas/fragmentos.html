@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <section th:fragment="consultas" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 p-3">
+
+              <div th:replace="~{consultas/fragmentos :: formEstado('primary', #{consultas.evento.estado}, '/consultas/eventoEstado')}"></div>
+            <div th:replace="~{consultas/fragmentos :: formFechas('primary', #{consultas.evento.fechas}, '/consultas/eventoFechas')}"></div>
+            <div th:replace="~{consultas/fragmentos :: formNombre('primary', #{consultas.evento.nombre}, '/consultas/eventoNombre')}"></div>
+            <div th:replace="~{consultas/fragmentos :: formRol('primary', #{consultas.usuario.rol}, '/consultas/usuarioRol')}"></div>
+        </section>
+
+        <div th:fragment="formEstado(colorForm, textoForm, urlForm)">
+            <form method="post" th:action="@{${urlForm}}" class="was-validated">
+                <div class="card p-2">
+                    <div class="card-header text-center text-white" th:classappend="${'bg-' + colorForm}">
+                        <h5>[[${textoForm}]]</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>[[#{evento.activo}]]</label>
+                            <select name="activo" class="form-control" required>
+                                <option value="">[[#{consultas.seleccione}]]</option>
+                                <option value="true">[[#{texto.si}]]</option>
+                                <option value="false">[[#{texto.no}]]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn text-white" th:classappend="${'btn-' + colorForm}">
+                            <i class="fa-solid fa-magnifying-glass"></i> [[${textoForm}]]
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div th:fragment="formFechas(colorForm, textoForm, urlForm)">
+            <form method="post" th:action="@{${urlForm}}" class="was-validated">
+                <div class="card p-2">
+                    <div class="card-header text-center text-white" th:classappend="${'bg-' + colorForm}">
+                        <h5>[[${textoForm}]]</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>[[#{consultas.fecha.inicio}]]</label>
+                            <input type="date" name="fechaInicio" th:value="${fechaInicio}" class="form-control" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{consultas.fecha.fin}]]</label>
+                            <input type="date" name="fechaFin" th:value="${fechaFin}" class="form-control" required/>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn text-white" th:classappend="${'btn-' + colorForm}">
+                            <i class="fa-solid fa-magnifying-glass"></i> [[${textoForm}]]
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div th:fragment="formNombre(colorForm, textoForm, urlForm)">
+            <form method="post" th:action="@{${urlForm}}" class="was-validated">
+                <div class="card p-2">
+                    <div class="card-header text-center text-white" th:classappend="${'bg-' + colorForm}">
+                        <h5>[[${textoForm}]]</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>[[#{evento.nombre}]]</label>
+                            <input type="text" name="nombre" th:value="${nombre}" class="form-control" required/>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn text-white" th:classappend="${'btn-' + colorForm}">
+                            <i class="fa-solid fa-magnifying-glass"></i> [[${textoForm}]]
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div th:fragment="formRol(colorForm, textoForm, urlForm)">
+            <form method="post" th:action="@{${urlForm}}" class="was-validated">
+                <div class="card p-2">
+                    <div class="card-header text-center text-white" th:classappend="${'bg-' + colorForm}">
+                        <h5>[[${textoForm}]]</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>[[#{usuario.rol}]]</label>
+                            <select name="rol" class="form-control" required>
+                                <option value="">[[#{consultas.seleccione}]]</option>
+                                <option value="ADMIN">ADMIN</option>
+                                <option value="ORGANIZADOR">ORGANIZADOR</option>
+                                <option value="CLIENTE">CLIENTE</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn text-white" th:classappend="${'btn-' + colorForm}">
+                            <i class="fa-solid fa-magnifying-glass"></i> [[${textoForm}]]
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <section th:fragment="resultados" class="p-3">
+            <div class="card p-2">
+                <div class="card-header">
+                    <h4>[[#{consultas.resultados}]]</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <strong>[[#{consultas.total.activos}]]:</strong>
+                        <span>[[${totalActivos}]]</span>
+                    </div>
+
+                    <div th:if="${eventos != null}">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{evento.nombre}]]</th>
+                                    <th>[[#{evento.descripcion}]]</th>
+                                    <th>[[#{evento.fecha}]]</th>
+                                    <th>[[#{evento.capacidad}]]</th>
+                                    <th>[[#{evento.activo}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="e : ${eventos}">
+                                    <td>[[${e.id}]]</td>
+                                    <td>[[${e.nombre}]]</td>
+                                    <td>[[${e.descripcion}]]</td>
+                                    <td>[[${e.fecha}]]</td>
+                                    <td>[[${e.capacidad}]]</td>
+                                    <td th:text="${e.activo} ? #{texto.si} : #{texto.no}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div th:if="${usuarios != null}">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{usuario.nombre}]]</th>
+                                    <th>[[#{usuario.email}]]</th>
+                                    <th>[[#{usuario.rol}]]</th>
+                                    <th>[[#{usuario.activo}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="u : ${usuarios}">
+                                    <td>[[${u.id}]]</td>
+                                    <td>[[${u.nombre}]]</td>
+                                    <td>[[${u.email}]]</td>
+                                    <td>[[${u.rol.nombre}]]</td>
+                                    <td th:text="${u.activo} ? #{texto.si} : #{texto.no}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

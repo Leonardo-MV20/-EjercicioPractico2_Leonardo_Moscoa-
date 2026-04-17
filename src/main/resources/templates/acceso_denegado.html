@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <div class="row my-5">
+            <div class="col-md-6 offset-md-3">
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white text-center">
+                        <h2>[[#{acceso.denegado.titulo}]]</h2>
+                    </div>
+                    <div class="card-body text-center">
+                        <p>[[#{acceso.denegado.mensaje}]]</p>
+
+                        <a th:href="@{/inicio}" class="btn btn-primary">
+                            [[#{accion.regresar}]]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
